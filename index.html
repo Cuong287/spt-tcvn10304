@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Demo Web Final · Tính sức chịu tải cọc theo SPT</title>
+<style>
+:root{
+  --primary:#0b5cab;--primary-dark:#073d75;--primary-soft:#eaf3fb;
+  --accent:#f59e0b;--success:#15803d;--danger:#c62828;--warning:#a16207;
+  --ink:#172033;--muted:#657184;--line:#dfe5ec;--bg:#f4f7fa;--card:#fff;
+  --shadow:0 10px 28px rgba(15,41,75,.08);--radius:14px;
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+button,input,select{font:inherit}
+.app{min-height:100vh;display:grid;grid-template-columns:245px 1fr}
+.sidebar{background:linear-gradient(180deg,#073d75,#062c53);color:#fff;padding:22px 16px;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{display:flex;align-items:center;gap:12px;padding:0 8px 22px;border-bottom:1px solid rgba(255,255,255,.15)}
+.brand-mark{width:42px;height:42px;border-radius:11px;background:#fff;color:var(--primary);display:grid;place-items:center;font-weight:900;font-size:18px;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.brand strong{font-size:17px;display:block}.brand small{opacity:.75}
+.nav-label{font-size:11px;text-transform:uppercase;letter-spacing:.12em;opacity:.55;margin:24px 10px 9px}
+.nav-item{width:100%;border:0;color:rgba(255,255,255,.8);background:transparent;text-align:left;padding:11px 12px;border-radius:10px;display:flex;align-items:center;gap:10px;cursor:pointer;margin:3px 0}
+.nav-item:hover{background:rgba(255,255,255,.09);color:#fff}.nav-item.active{background:#fff;color:var(--primary-dark);font-weight:700;box-shadow:0 8px 20px rgba(0,0,0,.13)}
+.nav-icon{width:24px;text-align:center}.sidebar-note{margin-top:24px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);border-radius:12px;padding:13px;color:rgba(255,255,255,.76);font-size:12px;line-height:1.55}
+.main{min-width:0}.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;position:sticky;top:0;z-index:20}
+.title-wrap h1{font-size:20px;margin:0 0 4px}.title-wrap p{margin:0;color:var(--muted);font-size:12px}
+.top-actions{display:flex;gap:9px}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:9px;padding:9px 14px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;gap:7px}.btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,.06)}.btn-primary{background:var(--primary);border-color:var(--primary);color:#fff}.btn-soft{background:var(--primary-soft);border-color:#c9def2;color:var(--primary-dark)}
+.content{padding:24px 26px 40px;max-width:1600px;margin:auto}.page{display:none}.page.active{display:block}
+.hero{background:linear-gradient(135deg,#0b5cab 0%,#1676c8 60%,#0f8bb5 100%);color:#fff;border-radius:18px;padding:24px 26px;margin-bottom:20px;box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center;gap:20px}.hero h2{font-size:25px;margin:0 0 7px}.hero p{margin:0;max-width:760px;opacity:.85;line-height:1.55}.hero-badge{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:12px 16px;white-space:nowrap}.hero-badge b{display:block;font-size:21px}
+.grid{display:grid;gap:18px}.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}.layout-wide{grid-template-columns:minmax(0,1.65fr) minmax(320px,.75fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 3px 14px rgba(24,48,75,.04);overflow:hidden}.card-head{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.card-head h3{margin:0;font-size:15px}.card-head span{color:var(--muted);font-size:12px}.card-body{padding:18px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 18px}.field label{font-size:12px;font-weight:700;display:block;margin-bottom:7px;color:#3f4b5f}.input-wrap{position:relative}.input-wrap input,.input-wrap select,.field>input,.field>select{width:100%;border:1px solid #ccd5df;border-radius:9px;padding:10px 39px 10px 11px;background:#fff;outline:none}.input-wrap input:focus,.input-wrap select:focus,.field>input:focus,.field>select:focus{border-color:#5aa3df;box-shadow:0 0 0 3px rgba(11,92,171,.09)}.unit{position:absolute;right:11px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--muted)}.help{font-size:11px;color:var(--muted);margin-top:5px}
+.kpi{padding:18px;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 14px rgba(24,48,75,.04);position:relative;overflow:hidden}.kpi:after{content:"";position:absolute;right:-16px;top:-20px;width:78px;height:78px;border-radius:50%;background:var(--primary-soft)}.kpi .label{color:var(--muted);font-size:12px;margin-bottom:9px}.kpi .value{font-size:25px;font-weight:800;letter-spacing:-.02em}.kpi .sub{margin-top:5px;font-size:11px;color:var(--muted)}.kpi.success{border-left:4px solid var(--success)}.kpi.danger{border-left:4px solid var(--danger)}
+.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:900px}th{background:#f5f8fb;color:#435066;font-size:11.5px;text-align:center;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}td{padding:8px;border-bottom:1px solid #ebeff4;vertical-align:middle}tr:last-child td{border-bottom:0}td input,td select{width:100%;min-width:75px;border:1px solid transparent;background:transparent;border-radius:6px;padding:7px 6px;outline:none}td input:hover,td select:hover{border-color:#d5dce5;background:#fff}td input:focus,td select:focus{border-color:#5aa3df;background:#fff;box-shadow:0 0 0 2px rgba(11,92,171,.08)}.num{text-align:right}.center{text-align:center}.delete-btn{border:0;background:#fff0f0;color:var(--danger);width:29px;height:29px;border-radius:7px;cursor:pointer;font-weight:800}.badge{display:inline-flex;padding:4px 8px;border-radius:999px;font-size:11px;font-weight:700}.badge-blue{background:#e7f1fb;color:#0b5cab}.badge-green{background:#e9f7ee;color:#146c33}.badge-red{background:#fdecec;color:#af2020}.badge-amber{background:#fff5dd;color:#906000}.badge-gray{background:#eef1f4;color:#5f6978}
+.toolbar{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}.toolbar-left,.toolbar-right{display:flex;gap:8px;align-items:center}.muted{color:var(--muted)}
+.alert{border-radius:10px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;line-height:1.45}.alert-info{background:#ecf5fd;color:#164d77;border:1px solid #cfe4f6}.alert-warning{background:#fff8e8;color:#7a570e;border:1px solid #f3dfac}.alert-danger{background:#fff0f0;color:#8f2222;border:1px solid #f2caca}.alert-success{background:#eef9f1;color:#176333;border:1px solid #cce9d4}.checks{display:grid;gap:10px}.check-row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}.check-row:last-child{border-bottom:0}.check-title{font-weight:700}.check-desc{color:var(--muted);font-size:12px;margin-top:4px}
+.result-status{display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:25px}.status-circle{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:36px;margin-bottom:12px}.status-circle.fail{background:#fde9e9;color:var(--danger)}.status-circle.pass{background:#e6f6eb;color:var(--success)}
+.chart-box{min-height:280px;padding:12px}.chart-title{font-size:13px;font-weight:700;margin:2px 0 10px}.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:8px}.legend i{width:10px;height:10px;border-radius:2px;display:inline-block;margin-right:5px}.chart-svg{width:100%;height:auto;display:block}.soil-panel{display:grid;grid-template-columns:105px 1fr;gap:16px}.depth-axis{position:relative;border-right:1px solid #99a6b4;min-height:460px}.soil-column{position:relative;min-height:460px;border:1px solid #bac4ce;border-radius:8px;overflow:hidden;background:#eef1f5}.soil-layer{position:absolute;left:0;right:0;border-bottom:1px solid rgba(0,0,0,.18);padding:6px 9px;font-size:11px;overflow:hidden}.pile{position:absolute;width:24px;left:50%;transform:translateX(-50%);top:0;background:linear-gradient(90deg,#aeb7c2,#f2f4f6,#969faa);border:1px solid #68727e;z-index:5;border-radius:3px 3px 0 0}.pile-tip{position:absolute;left:50%;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:15px solid #68727e;z-index:6}.depth-label{position:absolute;right:8px;transform:translateY(-50%);font-size:10px;color:var(--muted)}
+.calc-table td:nth-child(n+4){text-align:right}.highlight-row{background:#f1f7fc;font-weight:700}.summary-strip{display:flex;gap:20px;flex-wrap:wrap;padding:12px 15px;background:#f7fafc;border-radius:10px}.summary-strip span{color:var(--muted);font-size:12px}.summary-strip b{color:var(--ink);margin-left:5px}.footer-note{font-size:11px;color:var(--muted);margin-top:12px;line-height:1.5}
+.mobile-menu{display:none}
+
+.report-lead{font-size:15px;line-height:1.7;color:#3f4b5f;margin:0}.report-list{margin:0;padding-left:20px;line-height:1.75;color:#344158}.report-list li{margin:5px 0}.file-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.file-card{border:1px solid var(--line);border-radius:12px;padding:16px;background:linear-gradient(180deg,#fff,#f8fbfe);display:flex;justify-content:space-between;align-items:center;gap:14px}.file-card strong{display:block;margin-bottom:5px}.file-card small{color:var(--muted);line-height:1.45}.source-chip{display:inline-flex;align-items:center;gap:6px;background:#eef5fb;color:var(--primary-dark);border:1px solid #d5e5f3;padding:5px 9px;border-radius:999px;font-size:11px;font-weight:700}.report-kpi .value{font-size:22px}.method-box{border-left:4px solid var(--primary);padding:12px 14px;background:#f7fafc;border-radius:8px;line-height:1.65}.method-box b{color:var(--primary-dark)}.download-link{text-decoration:none}.mini-note{font-size:12px;line-height:1.55;color:var(--muted)}
+@media(max-width:700px){.file-grid{grid-template-columns:1fr}}
+
+@media(max-width:1050px){.app{grid-template-columns:1fr}.sidebar{position:fixed;z-index:50;left:-260px;width:245px;transition:.2s}.sidebar.open{left:0}.mobile-menu{display:inline-flex}.layout-wide,.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{padding:0 16px}.content{padding:18px}.hero{align-items:flex-start}.grid-3{grid-template-columns:1fr}}
+@media(max-width:700px){.grid-2,.grid-4,.form-grid{grid-template-columns:1fr}.hero{flex-direction:column}.top-actions .btn:not(.btn-primary){display:none}.title-wrap h1{font-size:16px}.content{padding:12px}.card-body{padding:13px}.kpi .value{font-size:21px}}
+@media print{.sidebar,.topbar,.no-print{display:none!important}.app{display:block}.content{padding:0}.page{display:none!important}#page-results{display:block!important}.card,.kpi{box-shadow:none;break-inside:avoid}.hero{background:#fff;color:#000;border:1px solid #ccc}.content{max-width:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark">SPT</div><div><strong>CọcCalc</strong><small>SPT · TCVN 10304</small></div></div>
+    <div class="nav-label">Bài toán</div>
+    <button class="nav-item active" data-page="input"><span class="nav-icon">▣</span>Thông số cọc</button>
+    <button class="nav-item" data-page="soil"><span class="nav-icon">▤</span>Địa tầng &amp; SPT</button>
+    <button class="nav-item" data-page="validate"><span class="nav-icon">✓</span>Kiểm tra dữ liệu</button>
+    <button class="nav-item" data-page="results"><span class="nav-icon">∑</span>Kết quả TCVN 2025</button>
+    <button class="nav-item" data-page="compare"><span class="nav-icon">▥</span>So sánh 2014–2025</button>
+    <button class="nav-item" data-page="report"><span class="nav-icon">▧</span>Báo cáo đối chiếu</button>
+    <div class="nav-label">Công cụ</div>
+    <button class="nav-item" id="printBtn"><span class="nav-icon">⎙</span>In báo cáo</button>
+    <button class="nav-item" id="exportBtn"><span class="nav-icon">⇩</span>Xuất dữ liệu JSON</button>
+    <a class="nav-item download-link" href="bang_tinh_final.xlsx" download><span class="nav-icon">X</span>Tải Excel final</a>
+    <a class="nav-item download-link" href="bao_cao_final.docx" download><span class="nav-icon">W</span>Tải báo cáo Word</a>
+    <div class="sidebar-note"><b>Demo Final</b><br>Dữ liệu, công thức và kết quả mẫu được đồng bộ với workbook final và báo cáo so sánh 2014–2025.</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:10px"><button class="btn mobile-menu" id="menuBtn">☰</button><div class="title-wrap"><h1>Tính sức chịu tải cọc khoan nhồi theo SPT</h1><p id="crumb">Dự án mẫu / Thông số cọc</p></div></div>
+      <div class="top-actions"><button class="btn btn-soft" id="resetBtn">↺ Nạp dữ liệu mẫu</button><button class="btn btn-primary" id="calculateBtn">▶ Tính toán</button></div>
+    </header>
+
+    <div class="content">
+      <section class="page active" id="page-input">
+        <div class="hero"><div><h2>Module SPT · TCVN 10304:2025</h2><p>Nhập thông số hình học cọc, tải trọng thiết kế và hệ số. Dữ liệu được tính trực tiếp trên trình duyệt theo logic của workbook final và bộ dữ liệu test 4 lớp đất.</p></div><div class="hero-badge"><span>Trạng thái dữ liệu</span><b id="heroStatus">Sẵn sàng</b></div></div>
+        <div class="grid layout-wide">
+          <div class="card"><div class="card-head"><div><h3>Thông số hình học và tải trọng</h3><span>Các ô nền trắng có thể chỉnh sửa</span></div></div><div class="card-body"><div class="form-grid">
+            <div class="field"><label>Đường kính cọc, D</label><div class="input-wrap"><input id="diameter" type="number" step="0.05"><span class="unit">m</span></div></div>
+            <div class="field"><label>Chiều dài cọc, L</label><div class="input-wrap"><input id="length" type="number" step="0.5"><span class="unit">m</span></div></div>
+            <div class="field"><label>Cao độ đầu cọc</label><div class="input-wrap"><input id="headElev" type="number" step="0.1"><span class="unit">m</span></div></div>
+            <div class="field"><label>Cao độ mũi cọc</label><div class="input-wrap"><input id="tipElev" type="number" step="0.1"><span class="unit">m</span></div><div class="help">Thông thường bằng cao độ đầu cọc trừ chiều dài.</div></div>
+            <div class="field"><label>Loại cọc</label><select id="pileType"><option>Cọc khoan nhồi</option></select></div>
+            <div class="field"><label>Phương pháp tính</label><select id="method"><option>SPT - TCVN 10304:2025</option></select></div>
+            <div class="field"><label>Hệ số γk theo SPT</label><input id="gammaK" type="number" step="0.05"></div>
+            <div class="field"><label>Hệ số γn</label><input id="gammaN" type="number" step="0.05"></div>
+            <div class="field"><label>Tải trọng thiết kế lên 1 cọc, Nd</label><div class="input-wrap"><input id="designLoad" type="number" step="100"><span class="unit">kN</span></div></div>
+            <div class="field"><label>Tên công trình</label><input id="projectName" type="text" value="Bộ dữ liệu test 4 lớp đất – Cọc khoan nhồi"></div>
+          </div></div></div>
+          <div class="grid" style="align-content:start">
+            <div class="card"><div class="card-head"><h3>Thông số tự động</h3></div><div class="card-body"><div class="checks">
+              <div class="check-row"><div><div class="check-title">Diện tích mũi cọc, A</div><div class="check-desc">A = πD²/4</div></div><b id="areaOut">—</b></div>
+              <div class="check-row"><div><div class="check-title">Chu vi thân cọc, u</div><div class="check-desc">u = πD</div></div><b id="perimeterOut">—</b></div>
+              <div class="check-row"><div><div class="check-title">Độ sâu mũi cọc</div><div class="check-desc">Tính từ cao độ 0</div></div><b id="tipDepthOut">—</b></div>
+            </div></div></div>
+            <div class="alert alert-info"><span>ℹ</span><div><b>Phạm vi demo</b><br>Bản demo đã tích hợp dữ liệu final, so sánh 3 phương pháp và liên kết tải workbook/báo cáo gốc. Chưa có đăng nhập và cơ sở dữ liệu máy chủ.</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-soil">
+        <div class="hero"><div><h2>Địa tầng và dữ liệu SPT</h2><p>Dữ liệu SPT theo điểm được ưu tiên để xác định N đại diện. Khi không có điểm phù hợp, hệ thống dùng N-SPT hiệu chỉnh theo lớp.</p></div><div class="hero-badge"><span>Số lớp hiện có</span><b id="layerCountHero">0 lớp</b></div></div>
+        <div class="card" style="margin-bottom:18px"><div class="card-head"><div><h3>Bảng lớp đất</h3><span>Nhập cao độ theo hệ cao độ công trình</span></div></div><div class="card-body">
+          <div class="toolbar"><div class="toolbar-left"><button class="btn btn-soft" id="addLayerBtn">＋ Thêm lớp</button><span class="muted" id="layerHint"></span></div><div class="toolbar-right"><span class="badge badge-blue">Ưu tiên SPT theo điểm</span></div></div>
+          <div class="table-wrap"><table><thead><tr><th>STT</th><th>Tên lớp đất</th><th>Loại đất</th><th>Cao độ đầu</th><th>Cao độ cuối</th><th>N-SPT lớp</th><th>cu nếu có</th><th>Ghi chú</th><th></th></tr></thead><tbody id="layersBody"></tbody></table></div>
+        </div></div>
+        <div class="card"><div class="card-head"><div><h3>SPT theo từng điểm thí nghiệm</h3><span>Dữ liệu mẫu từ hố khoan HK1</span></div><button class="btn btn-soft" id="togglePointsBtn">Ẩn/hiện bảng</button></div><div class="card-body" id="pointsPanel">
+          <div class="toolbar"><button class="btn btn-soft" id="addPointBtn">＋ Thêm điểm SPT</button><span class="muted" id="pointHint"></span></div>
+          <div class="table-wrap"><table><thead><tr><th>STT</th><th>Hố khoan</th><th>Độ sâu z</th><th>Tên lớp đất</th><th>Loại đất</th><th>N đo được</th><th>Hệ số hiệu chỉnh</th><th>N hiệu chỉnh</th><th></th></tr></thead><tbody id="pointsBody"></tbody></table></div>
+        </div></div>
+      </section>
+
+      <section class="page" id="page-validate">
+        <div class="hero"><div><h2>Kiểm tra dữ liệu đầu vào</h2><p>Hệ thống kiểm tra tính liên tục của địa tầng, phạm vi cọc, dữ liệu N-SPT và các hệ số trước khi tính.</p></div><div class="hero-badge"><span>Kết quả kiểm tra</span><b id="validationHero">—</b></div></div>
+        <div class="grid layout-wide">
+          <div class="card"><div class="card-head"><h3>Danh sách kiểm tra</h3></div><div class="card-body"><div class="checks" id="validationList"></div></div></div>
+          <div class="grid" style="align-content:start"><div id="validationAlert" class="alert alert-info"><span>ℹ</span><div>Bấm <b>Tính toán</b> để cập nhật kiểm tra.</div></div><div class="card"><div class="card-head"><h3>Tóm tắt dữ liệu</h3></div><div class="card-body"><div class="checks">
+            <div class="check-row"><span>Số lớp đất</span><b id="vLayerCount">—</b></div><div class="check-row"><span>Số điểm SPT</span><b id="vPointCount">—</b></div><div class="check-row"><span>Phạm vi khảo sát</span><b id="vDepthRange">—</b></div><div class="check-row"><span>Mũi cọc</span><b id="vTip">—</b></div>
+          </div></div></div></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-results">
+        <div class="hero"><div><h2>Kết quả theo TCVN 10304:2025</h2><p>Phân tách sức kháng mũi, ma sát thân và kiểm tra điều kiện γn × Nd ≤ Rd.</p></div><div class="hero-badge"><span>Kết luận</span><b id="resultHero">—</b></div></div>
+        <div class="grid grid-4" style="margin-bottom:18px">
+          <div class="kpi"><div class="label">Sức kháng mũi Ru,b</div><div class="value" id="kpiTip">—</div><div class="sub">kN</div></div>
+          <div class="kpi"><div class="label">Ma sát thân Ru,f</div><div class="value" id="kpiShaft">—</div><div class="sub">kN</div></div>
+          <div class="kpi"><div class="label">Sức chịu tải tiêu chuẩn Rk</div><div class="value" id="kpiRk">—</div><div class="sub">kN</div></div>
+          <div class="kpi" id="rdKpi"><div class="label">Sức chịu tải thiết kế Rd</div><div class="value" id="kpiRd">—</div><div class="sub">kN</div></div>
+        </div>
+        <div class="grid layout-wide" style="margin-bottom:18px">
+          <div class="card"><div class="card-head"><div><h3>Biểu đồ thành phần sức chịu tải</h3><span>Tỷ trọng sức kháng mũi và ma sát thân</span></div></div><div class="card-body"><div id="componentChart" class="chart-box"></div></div></div>
+          <div class="card"><div class="card-head"><h3>Kiểm tra tải trọng</h3></div><div class="result-status"><div class="status-circle fail" id="statusCircle">!</div><h2 id="statusText" style="margin:0 0 7px">—</h2><div class="muted" id="statusDetail">—</div></div></div>
+        </div>
+        <div class="grid layout-wide" style="margin-bottom:18px">
+          <div class="card"><div class="card-head"><div><h3>Bảng tính ma sát thân theo lớp</h3><span>f và Ru,f được tính động</span></div></div><div class="card-body"><div class="table-wrap"><table class="calc-table"><thead><tr><th>STT</th><th>Lớp đất</th><th>Loại</th><th>N dùng</th><th>cu</th><th>hi</th><th>f tính</th><th>f giới hạn</th><th>f dùng</th><th>Ru,f</th></tr></thead><tbody id="calcBody"></tbody></table></div></div></div>
+          <div class="card"><div class="card-head"><div><h3>Mặt cắt địa tầng</h3><span>Minh họa vị trí thân và mũi cọc</span></div></div><div class="card-body"><div class="soil-panel"><div class="depth-axis" id="depthAxis"></div><div class="soil-column" id="soilColumn"></div></div></div></div>
+        </div>
+        <div class="card"><div class="card-head"><h3>Thông số tính sức kháng mũi</h3></div><div class="card-body"><div class="summary-strip" id="tipSummary"></div><div class="footer-note">Công thức trong demo: đất rời qb = 120N̄, giới hạn 7.500 kPa; đất dính cu = 6,25N̄ nếu chưa nhập và qb = 6cu.</div></div></div>
+      </section>
+
+      <section class="page" id="page-compare">
+        <div class="hero"><div><h2>So sánh TCVN 10304:2014 và 2025</h2><p>So sánh Meyerhof 2014, AIJ 2014 và phương pháp SPT theo workbook TCVN 10304:2025.</p></div><div class="hero-badge"><span>Phương án so sánh</span><b>03 phương pháp</b></div></div>
+        <div class="grid layout-wide" style="margin-bottom:18px">
+          <div class="card"><div class="card-head"><div><h3>So sánh sức chịu tải</h3><span>Ru,b + Ru,f = tổng Ru/Rk</span></div></div><div class="card-body"><div id="compareChart" class="chart-box"></div></div></div>
+          <div class="card"><div class="card-head"><h3>Rd và tải trọng yêu cầu</h3></div><div class="card-body"><div id="rdChart" class="chart-box"></div></div></div>
+        </div>
+        <div class="card"><div class="card-head"><div><h3>Bảng so sánh kết quả</h3><span>Dữ liệu cập nhật theo đầu vào hiện tại</span></div></div><div class="card-body"><div class="table-wrap"><table><thead><tr><th>Chỉ tiêu</th><th>Meyerhof 2014</th><th>AIJ 2014</th><th>TCVN 2025</th><th>Nhận xét</th></tr></thead><tbody id="compareBody"></tbody></table></div></div></div>
+      </section>
+
+      <section class="page" id="page-report">
+        <div class="hero"><div><h2>Báo cáo đối chiếu kết quả SPT</h2><p>Tóm tắt nội dung báo cáo final: cùng một bộ dữ liệu 4 lớp đất, so sánh Meyerhof 2014, AIJ 2014 và TCVN 10304:2025.</p></div><div class="hero-badge"><span>Tài liệu tích hợp</span><b>08 trang</b></div></div>
+
+        <div class="file-grid" style="margin-bottom:18px">
+          <div class="file-card"><div><strong>Workbook tính toán final</strong><small>13 sheet: nhập liệu, xử lý SPT, tính 2025, kiểm tra nhanh, tính 2014, so sánh và biểu đồ.</small></div><a class="btn btn-soft download-link" href="bang_tinh_final.xlsx" download>⇩ Tải Excel</a></div>
+          <div class="file-card"><div><strong>Báo cáo so sánh final</strong><small>Báo cáo Word 8 trang, gồm dữ liệu đầu vào, cơ sở công thức, bảng kết quả, biểu đồ và kết luận.</small></div><a class="btn btn-soft download-link" href="bao_cao_final.docx" download>⇩ Tải Word</a></div>
+        </div>
+
+        <div class="grid grid-4" style="margin-bottom:18px">
+          <div class="kpi report-kpi danger"><div class="label">Rd Meyerhof 2014</div><div class="value" id="reportRdM">—</div><div class="sub" id="reportStatusM">—</div></div>
+          <div class="kpi report-kpi success"><div class="label">Rd AIJ 2014</div><div class="value" id="reportRdA">—</div><div class="sub" id="reportStatusA">—</div></div>
+          <div class="kpi report-kpi success"><div class="label">Rd TCVN 2025</div><div class="value" id="reportRd25">—</div><div class="sub" id="reportStatus25">—</div></div>
+          <div class="kpi report-kpi"><div class="label">Tải trọng kiểm tra γn × Nd</div><div class="value" id="reportDemand">—</div><div class="sub">kN</div></div>
+        </div>
+
+        <div class="grid layout-wide" style="margin-bottom:18px">
+          <div class="card"><div class="card-head"><div><h3>Bảng tổng hợp kết quả</h3><span>Cập nhật theo dữ liệu đang nhập trên demo</span></div><span class="source-chip">Bảng 5 · Báo cáo final</span></div><div class="card-body"><div class="table-wrap"><table><thead><tr><th>Phương pháp</th><th>Ru,b (kN)</th><th>Ru,f (kN)</th><th>Ru/Rk (kN)</th><th>Rd (kN)</th><th>Kết luận</th></tr></thead><tbody id="reportTableBody"></tbody></table></div></div></div>
+          <div class="card"><div class="card-head"><h3>Kết luận chính</h3></div><div class="card-body"><ol class="report-list" id="reportConclusions"></ol><div class="alert alert-info" style="margin-top:15px"><span>ℹ</span><div>Trong bộ dữ liệu final, khác biệt đáng kể tập trung ở <b>ma sát thân</b>; kết quả TCVN 2025 nằm giữa Meyerhof và AIJ.</div></div></div></div>
+        </div>
+
+        <div class="grid grid-2">
+          <div class="card"><div class="card-head"><h3>Cơ sở công thức trong mô-đun</h3></div><div class="card-body"><div class="method-box"><b>TCVN 10304:2025</b><br>Đất rời: qb = 120N̄, qb ≤ 7.500 kPa; f = 3,3Ns, f ≤ 165 kPa.<br>Đất dính: cu = 6,25Ns khi chưa có số liệu trực tiếp; qb = 6cu; f ≤ 100 kPa.</div><div class="method-box" style="margin-top:12px;border-left-color:#f59e0b"><b>TCVN 10304:2014</b><br>Meyerhof: qb = 120Np; đất rời f = Ns.<br>AIJ: qb = 150Np; đất rời f = 10Ns/3; Np và Ns đất cát không lớn hơn 50.</div></div></div>
+          <div class="card"><div class="card-head"><h3>Vùng lấy N tại mũi</h3></div><div class="card-body"><div class="checks"><div class="check-row"><div><div class="check-title">Meyerhof 2014</div><div class="check-desc">1D phía trên và 4D phía dưới mũi cọc</div></div><b id="reportNpM">—</b></div><div class="check-row"><div><div class="check-title">AIJ 2014</div><div class="check-desc">4D phía trên và 1D phía dưới mũi cọc</div></div><b id="reportNpA">—</b></div><div class="check-row"><div><div class="check-title">TCVN 2025</div><div class="check-desc">Vùng ±D quanh mũi trong workbook</div></div><b id="reportN25">—</b></div></div><p class="mini-note">Bộ dữ liệu mẫu: D = 1,00 m; mũi cọc ở cao độ −28,00 m; 12 điểm SPT trong hố khoan HK1.</p></div></div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+<script>
+const sample={
+ pile:{diameter:1,length:28,headElev:0,tipElev:-28,gammaK:1.5,gammaN:1.15,designLoad:5500},
+ layers:[
+  {name:'Đất lấp pha cát',type:'Đất rời',top:0,bottom:-3,N:6,cu:'',note:''},
+  {name:'Sét pha dẻo cứng',type:'Đất dính',top:-3,bottom:-10,N:10,cu:60,note:'Có cu nhập tay'},
+  {name:'Cát mịn chặt vừa',type:'Đất rời',top:-10,bottom:-21,N:20,cu:'',note:''},
+  {name:'Cát hạt vừa chặt',type:'Đất rời',top:-21,bottom:-35,N:36,cu:'',note:''}
+ ],
+ points:[
+  ['HK1',1.5,'Đất lấp pha cát','Đất rời',6,1],
+  ['HK1',5.0,'Sét pha dẻo cứng','Đất dính',9,1],
+  ['HK1',8.5,'Sét pha dẻo cứng','Đất dính',11,1],
+  ['HK1',13.0,'Cát mịn chặt vừa','Đất rời',18,1],
+  ['HK1',17.0,'Cát mịn chặt vừa','Đất rời',20,1],
+  ['HK1',20.5,'Cát mịn chặt vừa','Đất rời',22,1],
+  ['HK1',23.0,'Cát hạt vừa chặt','Đất rời',33,1],
+  ['HK1',25.0,'Cát hạt vừa chặt','Đất rời',35,1],
+  ['HK1',27.2,'Cát hạt vừa chặt','Đất rời',36,1],
+  ['HK1',28.0,'Cát hạt vừa chặt','Đất rời',37,1],
+  ['HK1',28.8,'Cát hạt vừa chặt','Đất rời',38,1],
+  ['HK1',31.0,'Cát hạt vừa chặt','Đất rời',37,1]
+ ].map(x=>({hole:x[0],depth:x[1],name:x[2],type:x[3],N:x[4],factor:x[5]}))
+};
+let state=JSON.parse(JSON.stringify(sample));let result=null;
+const $=id=>document.getElementById(id);const fmt=(n,d=2)=>Number.isFinite(+n)?(+n).toLocaleString('vi-VN',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
+function bindNav(){document.querySelectorAll('.nav-item[data-page]').forEach(btn=>btn.onclick=()=>showPage(btn.dataset.page));}
+function showPage(page){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.nav-item[data-page]').forEach(x=>x.classList.toggle('active',x.dataset.page===page));$('page-'+page).classList.add('active');const names={input:'Thông số cọc',soil:'Địa tầng & SPT',validate:'Kiểm tra dữ liệu',results:'Kết quả TCVN 2025',compare:'So sánh 2014–2025',report:'Báo cáo đối chiếu'};$('crumb').textContent=`${$('projectName').value||'Dự án mẫu'} / ${names[page]}`;$('sidebar').classList.remove('open');}
+function loadSample(){state=JSON.parse(JSON.stringify(sample));['diameter','length','headElev','tipElev','gammaK','gammaN','designLoad'].forEach(k=>$(k).value=state.pile[k]);$('projectName').value='Bộ dữ liệu test 4 lớp đất – Cọc khoan nhồi';renderLayers();renderPoints();calculate(false);showPage('input');}
+function pullPile(){state.pile={diameter:+$('diameter').value,length:+$('length').value,headElev:+$('headElev').value,tipElev:+$('tipElev').value,gammaK:+$('gammaK').value,gammaN:+$('gammaN').value,designLoad:+$('designLoad').value};}
+function renderLayers(){const b=$('layersBody');b.innerHTML=state.layers.map((r,i)=>`<tr><td class="center">${i+1}</td><td><input data-li="${i}" data-k="name" value="${esc(r.name)}"></td><td><select data-li="${i}" data-k="type"><option ${r.type==='Đất rời'?'selected':''}>Đất rời</option><option ${r.type==='Đất dính'?'selected':''}>Đất dính</option></select></td><td><input class="num" type="number" step=".1" data-li="${i}" data-k="top" value="${r.top}"></td><td><input class="num" type="number" step=".1" data-li="${i}" data-k="bottom" value="${r.bottom}"></td><td><input class="num" type="number" step=".1" data-li="${i}" data-k="N" value="${r.N}"></td><td><input class="num" type="number" step=".1" data-li="${i}" data-k="cu" value="${r.cu}"></td><td><input data-li="${i}" data-k="note" value="${esc(r.note)}"></td><td><button class="delete-btn" data-del-layer="${i}">×</button></td></tr>`).join('');
+ b.querySelectorAll('[data-li]').forEach(el=>el.onchange=()=>{const i=+el.dataset.li,k=el.dataset.k;state.layers[i][k]=['top','bottom','N','cu'].includes(k)?(el.value===''?'':+el.value):el.value;});b.querySelectorAll('[data-del-layer]').forEach(x=>x.onclick=()=>{state.layers.splice(+x.dataset.delLayer,1);renderLayers();});$('layerCountHero').textContent=state.layers.length+' lớp';$('layerHint').textContent=`${state.layers.length} lớp, phạm vi đến cao độ ${Math.min(...state.layers.map(x=>x.bottom))} m`;}
+function renderPoints(){const b=$('pointsBody');b.innerHTML=state.points.map((r,i)=>`<tr><td class="center">${i+1}</td><td><input data-pi="${i}" data-k="hole" value="${esc(r.hole)}"></td><td><input class="num" type="number" step=".1" data-pi="${i}" data-k="depth" value="${r.depth}"></td><td><input data-pi="${i}" data-k="name" value="${esc(r.name)}"></td><td><select data-pi="${i}" data-k="type"><option ${r.type==='Đất rời'?'selected':''}>Đất rời</option><option ${r.type==='Đất dính'?'selected':''}>Đất dính</option></select></td><td><input class="num" type="number" step="1" data-pi="${i}" data-k="N" value="${r.N}"></td><td><input class="num" type="number" step=".05" data-pi="${i}" data-k="factor" value="${r.factor}"></td><td class="num">${fmt(r.N*r.factor,1)}</td><td><button class="delete-btn" data-del-point="${i}">×</button></td></tr>`).join('');
+ b.querySelectorAll('[data-pi]').forEach(el=>el.onchange=()=>{const i=+el.dataset.pi,k=el.dataset.k;state.points[i][k]=['depth','N','factor'].includes(k)?+el.value:el.value;renderPoints();});b.querySelectorAll('[data-del-point]').forEach(x=>x.onclick=()=>{state.points.splice(+x.dataset.delPoint,1);renderPoints();});$('pointHint').textContent=`${state.points.length} điểm SPT`;}
+function avg(a){return a.length?a.reduce((s,x)=>s+x,0)/a.length:null}
+function pointsBetween(lo,hi){return state.points.filter(p=>p.depth>=lo&&p.depth<=hi&&Number.isFinite(p.N*p.factor)).map(p=>p.N*p.factor)}
+function validation(){pullPile();const p=state.pile,issues=[],checks=[];const add=(ok,title,desc)=>checks.push({ok,title,desc});add(p.diameter>0,'Đường kính cọc','D phải lớn hơn 0.');add(p.length>0,'Chiều dài cọc','L phải lớn hơn 0.');add(p.tipElev<p.headElev,'Cao độ cọc','Cao độ mũi phải thấp hơn cao độ đầu cọc.');
+ let continuous=true;for(let i=0;i<state.layers.length;i++){const l=state.layers[i];if(!(Number.isFinite(+l.top)&&Number.isFinite(+l.bottom)&&l.top>l.bottom))continuous=false;if(i>0&&Math.abs(state.layers[i-1].bottom-l.top)>.001)continuous=false;}add(state.layers.length>0&&continuous,'Tính liên tục địa tầng','Các lớp phải nối tiếp, cao độ đầu lớn hơn cao độ cuối.');
+ const minBot=state.layers.length?Math.min(...state.layers.map(x=>+x.bottom)):0,maxTop=state.layers.length?Math.max(...state.layers.map(x=>+x.top)):0;add(p.tipElev<=maxTop&&p.tipElev>=minBot,'Mũi cọc nằm trong phạm vi khảo sát',`Phạm vi địa tầng: ${minBot} đến ${maxTop} m.`);add(state.layers.every(x=>Number.isFinite(+x.N)&&+x.N>=0),'N-SPT theo lớp','Mỗi lớp cần có N-SPT hiệu chỉnh hợp lệ.');add(state.points.length>0&&state.points.every(x=>Number.isFinite(+x.depth)&&Number.isFinite(+x.N)&&Number.isFinite(+x.factor)),'SPT theo điểm','Các điểm SPT có đủ độ sâu, N và hệ số hiệu chỉnh.');add(p.gammaK>0&&p.gammaN>0,'Hệ số tính toán','γk và γn phải lớn hơn 0.');checks.forEach(c=>{if(!c.ok)issues.push(c.title)});return {checks,issues,minBot,maxTop};}
+function calculate(go=true){pullPile();const v=validation(),p=state.pile;if(v.issues.length){renderValidation(v);$('heroStatus').textContent='Cần kiểm tra';if(go)showPage('validate');return;}
+ const A=Math.PI*p.diameter*p.diameter/4,u=Math.PI*p.diameter,tipDepth=Math.abs(p.tipElev);
+ const processed=state.layers.map((l,i)=>{const lo=Math.min(-l.top,-l.bottom),hi=Math.max(-l.top,-l.bottom),isLast=i===state.layers.length-1;const ps=state.points.filter(pt=>pt.depth>=lo&&(isLast?pt.depth<=hi:pt.depth<hi)).map(pt=>pt.N*pt.factor).filter(Number.isFinite);const Nraw=ps.length?avg(ps):+l.N;const N=Math.min(Nraw,100);const overlap=Math.max(0,Math.min(+l.top,p.headElev)-Math.max(+l.bottom,p.tipElev));const cu=l.type==='Đất dính'?(l.cu!==''&&Number.isFinite(+l.cu)?+l.cu:6.25*N):null;const fcalc=l.type==='Đất rời'?3.3*N:cu;const flim=l.type==='Đất rời'?165:100;const fuse=Math.min(fcalc,flim);const R=fuse*overlap*u;return {...l,N,source:ps.length?'Theo điểm SPT':'Theo lớp đất',pointCount:ps.length,hi:overlap,cu,fcalc,flim,fuse,R};});
+ const tipLayer=processed.find(l=>+l.top>=p.tipElev&&+l.bottom<=p.tipElev);const tipPts=pointsBetween(tipDepth-p.diameter,tipDepth+p.diameter);const Nbar=Math.min(tipPts.length?avg(tipPts):(tipLayer?tipLayer.N:0),100);const tipType=tipLayer?.type||'';const tipCu=tipType==='Đất dính'?(tipLayer?.cu!==''?+tipLayer.cu:6.25*Nbar):null;const qbCalc=tipType==='Đất rời'?120*Nbar:tipType==='Đất dính'?6*tipCu:0;const qbLimit=tipType==='Đất rời'?7500:null;const qb=qbLimit?Math.min(qbCalc,qbLimit):qbCalc;const rub=qb*A,ruf=processed.reduce((s,x)=>s+x.R,0),rk=rub+ruf,rd=rk/p.gammaK,demand=p.gammaN*p.designLoad,pass=demand<=rd;
+ function calc2014(kind){const isM=kind==='M';const lo=isM?tipDepth-p.diameter:tipDepth-4*p.diameter,hi=isM?tipDepth+4*p.diameter:tipDepth+p.diameter;const arr=pointsBetween(lo,hi);let Np=arr.length?avg(arr):(tipLayer?tipLayer.N:0);if(!isM)Np=Math.min(Np,50);const qb=(isM?120:150)*Np;const rb=qb*A;const rf=processed.reduce((s,l)=>{let f;if(l.type==='Đất rời'){const Ns=isM?l.N:Math.min(l.N,50);f=isM?Ns:10*Ns/3;}else f=l.cu;return s+f*l.hi*u;},0);const total=rb+rf;return {Np,qb,rub:rb,ruf:rf,rk:total,rd:total/p.gammaK,pass:demand<=total/p.gammaK};}
+ result={A,u,tipDepth,processed,Nbar,tipPts:tipPts.length,tipType,tipCu,qbCalc,qbLimit,qb,rub,ruf,rk,rd,demand,pass,meyer:calc2014('M'),aij:calc2014('A')};renderAll(v);$('heroStatus').textContent='Khớp dữ liệu final';if(go)showPage('results');}
+function renderValidation(v){const list=$('validationList');list.innerHTML=v.checks.map(c=>`<div class="check-row"><div><div class="check-title">${esc(c.title)}</div><div class="check-desc">${esc(c.desc)}</div></div><span class="badge ${c.ok?'badge-green':'badge-red'}">${c.ok?'Hợp lệ':'Cần sửa'}</span></div>`).join('');$('validationHero').textContent=v.issues.length?`${v.issues.length} lỗi`:'Hợp lệ';$('validationAlert').className='alert '+(v.issues.length?'alert-danger':'alert-success');$('validationAlert').innerHTML=v.issues.length?`<span>!</span><div><b>Chưa thể tính toán</b><br>${esc(v.issues.join('; '))}</div>`:'<span>✓</span><div><b>Dữ liệu hợp lệ</b><br>Có thể thực hiện tính toán.</div>';$('vLayerCount').textContent=state.layers.length+' lớp';$('vPointCount').textContent=state.points.length+' điểm';$('vDepthRange').textContent=`${fmt(v.maxTop,1)} đến ${fmt(v.minBot,1)} m`;$('vTip').textContent=fmt(state.pile.tipElev,1)+' m';}
+function renderAll(v){renderValidation(v);const r=result;$('areaOut').textContent=fmt(r.A,4)+' m²';$('perimeterOut').textContent=fmt(r.u,4)+' m';$('tipDepthOut').textContent=fmt(r.tipDepth,2)+' m';$('resultHero').textContent=r.pass?'Đạt':'Không đạt';$('kpiTip').textContent=fmt(r.rub);$('kpiShaft').textContent=fmt(r.ruf);$('kpiRk').textContent=fmt(r.rk);$('kpiRd').textContent=fmt(r.rd);$('rdKpi').className='kpi '+(r.pass?'success':'danger');$('statusCircle').className='status-circle '+(r.pass?'pass':'fail');$('statusCircle').textContent=r.pass?'✓':'!';$('statusText').textContent=r.pass?'Đạt yêu cầu':'Không đạt';$('statusText').style.color=r.pass?'var(--success)':'var(--danger)';$('statusDetail').textContent=`γn × Nd = ${fmt(r.demand)} kN; Rd = ${fmt(r.rd)} kN`;
+ $('calcBody').innerHTML=r.processed.map((l,i)=>`<tr><td class="center">${i+1}</td><td>${esc(l.name)}</td><td><span class="badge ${l.type==='Đất rời'?'badge-amber':'badge-blue'}">${esc(l.type)}</span></td><td>${fmt(l.N,2)}</td><td>${l.cu==null?'—':fmt(l.cu,2)}</td><td>${fmt(l.hi,2)}</td><td>${fmt(l.fcalc,2)}</td><td>${fmt(l.flim,2)}</td><td>${fmt(l.fuse,2)}</td><td><b>${fmt(l.R,2)}</b></td></tr>`).join('')+`<tr class="highlight-row"><td colspan="9">Tổng ma sát thân Ru,f</td><td>${fmt(r.ruf,2)}</td></tr>`;
+ $('tipSummary').innerHTML=`<span>N̄ quanh mũi<b>${fmt(r.Nbar,2)}</b></span><span>Nguồn N̄<b>${r.tipPts?'Theo điểm SPT':'Theo lớp đất'}</b></span><span>Loại đất tại mũi<b>${esc(r.tipType)}</b></span><span>qb tính toán<b>${fmt(r.qbCalc)} kPa</b></span><span>qb sử dụng<b>${fmt(r.qb)} kPa</b></span>`;renderComponentChart();renderSoil();renderCompare();renderReport();}
+
+function renderReport(){
+ const r=result;if(!r)return;
+ const status=x=>x?'Đạt':'Không đạt';
+ $('reportRdM').textContent=fmt(r.meyer.rd);$('reportStatusM').textContent=status(r.meyer.pass)+' · kN';
+ $('reportRdA').textContent=fmt(r.aij.rd);$('reportStatusA').textContent=status(r.aij.pass)+' · kN';
+ $('reportRd25').textContent=fmt(r.rd);$('reportStatus25').textContent=status(r.pass)+' · kN';
+ $('reportDemand').textContent=fmt(r.demand);
+ $('reportNpM').textContent='Np = '+fmt(r.meyer.Np,2);$('reportNpA').textContent='Np = '+fmt(r.aij.Np,2);$('reportN25').textContent='N̄ = '+fmt(r.Nbar,2);
+ const rows=[['2014 - Meyerhof',r.meyer],['2014 - AIJ',r.aij],['TCVN 10304:2025',r]];
+ $('reportTableBody').innerHTML=rows.map(x=>`<tr><td><b>${x[0]}</b></td><td class="num">${fmt(x[1].rub)}</td><td class="num">${fmt(x[1].ruf)}</td><td class="num">${fmt(x[1].rk)}</td><td class="num"><b>${fmt(x[1].rd)}</b></td><td class="center"><span class="badge ${x[1].pass?'badge-green':'badge-red'}">${status(x[1].pass)}</span></td></tr>`).join('');
+ const dM=r.rk-r.meyer.rk,dA=r.rk-r.aij.rk;
+ $('reportConclusions').innerHTML=[
+  `Meyerhof 2014 cho Rd = <b>${fmt(r.meyer.rd)} kN</b> và ${status(r.meyer.pass).toLowerCase()} điều kiện tải trọng.`,
+  `AIJ 2014 cho Rd = <b>${fmt(r.aij.rd)} kN</b> và ${status(r.aij.pass).toLowerCase()} điều kiện tải trọng.`,
+  `TCVN 10304:2025 cho Rd = <b>${fmt(r.rd)} kN</b> và ${status(r.pass).toLowerCase()} điều kiện tải trọng.`,
+  `Rk năm 2025 ${dM>=0?'lớn hơn':'nhỏ hơn'} Meyerhof <b>${fmt(Math.abs(dM))} kN</b> (${fmt(Math.abs(dM/r.meyer.rk*100),1)}%).`,
+  `Rk năm 2025 ${dA>=0?'lớn hơn':'nhỏ hơn'} AIJ <b>${fmt(Math.abs(dA))} kN</b> (${fmt(Math.abs(dA/r.aij.rk*100),1)}%).`
+ ].map(x=>`<li>${x}</li>`).join('');
+}
+
+function renderComponentChart(){const r=result,total=r.rk,tip=r.rub/total,shaft=r.ruf/total,w=620,h=250,barY=90,barH=48,tipW=500*tip;$('componentChart').innerHTML=`<div class="legend"><span><i style="background:#1b76c5"></i>Sức kháng mũi</span><span><i style="background:#f2a71b"></i>Ma sát thân</span></div><svg viewBox="0 0 ${w} ${h}" class="chart-svg"><text x="10" y="38" font-size="14" font-weight="700">Rk = ${fmt(total)} kN</text><rect x="60" y="${barY}" width="500" height="${barH}" rx="8" fill="#eef2f6"/><rect x="60" y="${barY}" width="${tipW}" height="${barH}" rx="8" fill="#1b76c5"/><rect x="${60+tipW}" y="${barY}" width="${500-tipW}" height="${barH}" rx="8" fill="#f2a71b"/><text x="${60+tipW/2}" y="${barY+30}" text-anchor="middle" fill="white" font-size="12" font-weight="700">${fmt(tip*100,1)}%</text><text x="${60+tipW+(500-tipW)/2}" y="${barY+30}" text-anchor="middle" fill="#573a00" font-size="12" font-weight="700">${fmt(shaft*100,1)}%</text><text x="60" y="175" fill="#657184" font-size="12">Ru,b = ${fmt(r.rub)} kN</text><text x="560" y="175" text-anchor="end" fill="#657184" font-size="12">Ru,f = ${fmt(r.ruf)} kN</text></svg>`;}
+const soilColors=['#d7c3a3','#9eb9c4','#e8d39a','#d8bc73','#afc6b3','#c5ab78','#bbc9d6','#d5b2a4'];
+function renderSoil(){const r=result,min=Math.min(...state.layers.map(x=>x.bottom),state.pile.tipElev),max=Math.max(...state.layers.map(x=>x.top),state.pile.headElev),span=max-min,H=460;const col=$('soilColumn'),axis=$('depthAxis');col.innerHTML='';axis.innerHTML='';state.layers.forEach((l,i)=>{const top=(max-l.top)/span*H,height=(l.top-l.bottom)/span*H;const div=document.createElement('div');div.className='soil-layer';div.style.top=top+'px';div.style.height=height+'px';div.style.background=soilColors[i%soilColors.length];div.innerHTML=`<b>${esc(l.name)}</b><br>N = ${fmt(r.processed[i]?.N,1)}`;col.appendChild(div);});const pile=document.createElement('div');pile.className='pile';pile.style.top=((max-state.pile.headElev)/span*H)+'px';pile.style.height=((state.pile.headElev-state.pile.tipElev)/span*H)+'px';col.appendChild(pile);const tip=document.createElement('div');tip.className='pile-tip';tip.style.top=((max-state.pile.tipElev)/span*H)+'px';col.appendChild(tip);for(let z=Math.ceil(min/5)*5;z<=max;z+=5){const lab=document.createElement('div');lab.className='depth-label';lab.style.top=((max-z)/span*H)+'px';lab.textContent=z+' m';axis.appendChild(lab);}}
+function svgBars(id,series,stacked=true){const W=660,H=300,left=62,base=245,plotH=190,max=Math.max(...series.map(s=>stacked?s.values.reduce((a,b)=>a+b,0):Math.max(...s.values)),result?.demand||0)*1.15;let svg=`<svg viewBox="0 0 ${W} ${H}" class="chart-svg">`;for(let k=0;k<=4;k++){const y=base-k*plotH/4,val=max*k/4;svg+=`<line x1="${left}" x2="${W-20}" y1="${y}" y2="${y}" stroke="#e5e9ee"/><text x="${left-8}" y="${y+4}" text-anchor="end" font-size="10" fill="#657184">${Math.round(val).toLocaleString('vi-VN')}</text>`;}const bw=72,gap=(W-left-40)/series.length;series.forEach((s,i)=>{const x=left+i*gap+gap/2-bw/2;let y=base;if(stacked){s.values.forEach((v,j)=>{const hh=v/max*plotH;y-=hh;svg+=`<rect x="${x}" y="${y}" width="${bw}" height="${hh}" fill="${j===0?'#1b76c5':'#f2a71b'}" rx="3"/>`;});}else{s.values.forEach((v,j)=>{const w=30,xx=x+j*34+4,hh=v/max*plotH;svg+=`<rect x="${xx}" y="${base-hh}" width="${w}" height="${hh}" fill="${j===0?'#1b76c5':'#d14d4d'}" rx="3"/>`;});}svg+=`<text x="${x+bw/2}" y="${base+22}" text-anchor="middle" font-size="10.5" fill="#445066">${esc(s.name)}</text>`;});svg+='</svg>';$(id).innerHTML=(stacked?'<div class="legend"><span><i style="background:#1b76c5"></i>Ru,b</span><span><i style="background:#f2a71b"></i>Ru,f</span></div>':'<div class="legend"><span><i style="background:#1b76c5"></i>Rd</span><span><i style="background:#d14d4d"></i>γn × Nd</span></div>')+svg;}
+function renderCompare(){const r=result;svgBars('compareChart',[{name:'Meyerhof 2014',values:[r.meyer.rub,r.meyer.ruf]},{name:'AIJ 2014',values:[r.aij.rub,r.aij.ruf]},{name:'TCVN 2025',values:[r.rub,r.ruf]}],true);svgBars('rdChart',[{name:'Meyerhof',values:[r.meyer.rd,r.demand]},{name:'AIJ',values:[r.aij.rd,r.demand]},{name:'2025',values:[r.rd,r.demand]}],false);const status=x=>`<span class="badge ${x?'badge-green':'badge-red'}">${x?'Đạt':'Không đạt'}</span>`;const rows=[['Sức kháng mũi Ru,b, kN',r.meyer.rub,r.aij.rub,r.rub,'2025 thấp hơn hoặc nằm trong khoảng của hai phương pháp 2014.'],['Ma sát thân Ru,f, kN',r.meyer.ruf,r.aij.ruf,r.ruf,'Khác biệt chủ yếu do công thức f theo từng loại đất.'],['Sức chịu tải tiêu chuẩn Ru/Rk, kN',r.meyer.rk,r.aij.rk,r.rk,'Tổng sức kháng mũi và ma sát thân.'],['Sức chịu tải thiết kế Rd, kN',r.meyer.rd,r.aij.rd,r.rd,'Chia cho cùng hệ số γk.']];$('compareBody').innerHTML=rows.map(x=>`<tr><td><b>${x[0]}</b></td><td class="num">${fmt(x[1])}</td><td class="num">${fmt(x[2])}</td><td class="num">${fmt(x[3])}</td><td>${x[4]}</td></tr>`).join('')+`<tr><td><b>Kết luận kiểm tra tải trọng</b></td><td class="center">${status(r.meyer.pass)}</td><td class="center">${status(r.aij.pass)}</td><td class="center">${status(r.pass)}</td><td>So sánh với γn × Nd = ${fmt(r.demand)} kN.</td></tr>`;}
+$('addLayerBtn').onclick=()=>{const last=state.layers.at(-1)||{bottom:0};state.layers.push({name:'Lớp đất mới',type:'Đất rời',top:last.bottom,bottom:last.bottom-5,N:10,cu:'',note:''});renderLayers();};$('addPointBtn').onclick=()=>{state.points.push({hole:'HK1',depth:(state.points.at(-1)?.depth||0)+2,name:'',type:'Đất rời',N:10,factor:1});renderPoints();};$('togglePointsBtn').onclick=()=>{$('pointsPanel').style.display=$('pointsPanel').style.display==='none'?'block':'none'};$('calculateBtn').onclick=()=>calculate(true);$('resetBtn').onclick=loadSample;$('printBtn').onclick=()=>{calculate(false);showPage('results');setTimeout(()=>window.print(),50)};$('exportBtn').onclick=()=>{pullPile();const blob=new Blob([JSON.stringify({input:state,result},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='du-lieu-tinh-coc-spt.json';a.click();URL.revokeObjectURL(a.href)};$('menuBtn').onclick=()=>$('sidebar').classList.toggle('open');$('diameter').addEventListener('input',()=>{pullPile();$('areaOut').textContent=fmt(Math.PI*state.pile.diameter**2/4,4)+' m²';$('perimeterOut').textContent=fmt(Math.PI*state.pile.diameter,4)+' m';});$('length').addEventListener('change',()=>{$('tipElev').value=+$('headElev').value-+$('length').value});
+bindNav();loadSample();
+</script>
+</body>
+</html>
